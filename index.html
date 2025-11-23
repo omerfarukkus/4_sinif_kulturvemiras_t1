@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kültür ve Miras Testi</title>
+
+<!-- Tailwind CSS (Tasarım için) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- React ve ReactDOM (Mantık için) -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+<!-- Babel (Tarayıcının React kodunu anlaması için) -->
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<!-- Google Fonts (Quicksand) -->
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+font-family: 'Quicksand', sans-serif;
+background-color: #F0F4F8;
+}
+.bg-grid-pattern {
+background-image: linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(90deg, #94a3b8 1px, transparent 1px);
+background-size: 40px 40px;
+}
+@keyframes fade-in-up {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+animation: fade-in-up 0.5s ease-out forwards;
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// İkon Bileşenleri (SVG)
+const HeartIcon = ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+</svg>
+);
+
+const RefreshIcon = ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+<path d="M21 3v5h-5" />
+<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+<path d="M8 16H3v5" />
+</svg>
+);
+
+const TrophyIcon = ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+<path d="M4 22h16" />
+<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+</svg>
+);
+
+const AlertIcon = ({ className }) => (
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+<circle cx="12" cy="12" r="10" />
+<line x1="12" x2="12" y1="8" y2="12" />
+<line x1="12" x2="12.01" y1="16" y2="16" />
+</svg>
+);
+
+// Soru Veritabanı
+const questions = [
+{
+id: 1,
+text: "Ailemizin geçmişini öğrenmek için büyüklerle yapılan röportaja ne denir?",
+options: [
+{ id: 'A', text: "Soy ağacı" },
+{ id: 'B', text: "Yazılı tarih" },
+{ id: 'C', text: "Sözlü tarih" },
+{ id: 'D', text: "Seminer" }
+],
+correctAnswer: 'C'
+},
+{
+id: 2,
+text: "Aşağıdakilerden hangisi geleneksel çocuk oyunu olarak değerlendirilmez?",
+options: [
+{ id: 'A', text: "Köşe kapmaca" },
+{ id: 'B', text: "Yakan top" },
+{ id: 'C', text: "Birdirbir" },
+{ id: 'D', text: "Badminton" }
+],
+correctAnswer: 'D'
+},
+{
+id: 3,
+text: "Milli Mücadele (Kurtuluş Savaşı) aşağıdakilerden hangisiyle başlamıştır?",
+options: [
+{ id: 'A', text: "Amasya Genelgesi" },
+{ id: 'B', text: "Mustafa Kemal'in Samsun'a çıkması" },
+{ id: 'C', text: "Erzurum Kongresi" },
+{ id: 'D', text: "Sivas Kongresi" }
+],
+correctAnswer: 'B'
+},
+{
+id: 4,
+text: "Ebenin duvara yaslanıp gözlerini kapatarak diğerlerini bulmaya çalıştığı oyun hangisidir?",
+options: [
+{ id: 'A', text: "Birdirbir" },
+{ id: 'B', text: "Saklambaç" },
+{ id: 'C', text: "Köşe kapmaca" },
+{ id: 'D', text: "Uzun eşek" }
+],
+correctAnswer: 'B'
+},
+{
+id: 5,
+text: "Aşağıdakilerden hangisi milli kültürümüzün bir parçası değildir?",
+options: [
+{ id: 'A', text: "Dini Bayramlarımız" },
+{ id: 'B', text: "Kına Gecesi" },
+{ id: 'C', text: "Doğum Günü Kutlamaları" },
+{ id: 'D', text: "Asker Uğurlamaları" }
+],
+correctAnswer: 'C'
+},
+{
+id: 6,
+text: "Kurtuluş Savaşı'nda Doğu Cephesinde kimlerle mücadele edilmiştir?",
+options: [
+{ id: 'A', text: "Ermenilerle" },
+{ id: 'B', text: "Yunanlarla" },
+{ id: 'C', text: "Fransızlarla" },
+{ id: 'D', text: "İtalyanlarla" }
+],
+correctAnswer: 'A'
+},
+{
+id: 7,
+text: "Aşağıdakilerden hangisi ata sporlarımızdan biri değildir?",
+options: [
+{ id: 'A', text: "Cirit" },
+{ id: 'B', text: "Eskrim" },
+{ id: 'C', text: "Okçuluk" },
+{ id: 'D', text: "Güreş" }
+],
+correctAnswer: 'B'
+},
+{
+id: 8,
+text: "Kurtuluş Savaşı'nda Güney Cephesinde kimlerle savaştık?",
+options: [
+{ id: 'A', text: "Ruslarla" },
+{ id: 'B', text: "Fransızlarla" },
+{ id: 'C', text: "Yunanlarla" },
+{ id: 'D', text: "Ermenilerle" }
+],
+correctAnswer: 'B'
+},
+{
+id: 9,
+text: "Aşağıdaki antlaşmalardan hangisi TBMM tarafından kabul edilmemiştir?",
+options: [
+{ id: 'A', text: "Ankara Antlaşması" },
+{ id: 'B', text: "Gümrü Antlaşması" },
+{ id: 'C', text: "Sevr Barış Antlaşması" },
+{ id: 'D', text: "Lozan Barış Antlaşması" }
+],
+correctAnswer: 'C'
+},
+{
+id: 10,
+text: "\"Ordular, ilk hedefiniz Akdeniz'dir, ileri!\" sözü hangi savaşta söylenmiştir?",
+options: [
+{ id: 'A', text: "1. İnönü Savaşı" },
+{ id: 'B', text: "Sakarya Savaşı" },
+{ id: 'C', text: "Başkumandanlık Meydan Muharebesi" },
+{ id: 'D', text: "Çanakkale Savaşı" }
+],
+correctAnswer: 'C'
+},
+{
+id: 11,
+text: "Elif ailesinin tarihini öğrenmek istiyor. Sorularını kime sorması doğru olmaz?",
+options: [
+{ id: 'A', text: "Annesine" },
+{ id: 'B', text: "Dedesine" },
+{ id: 'C', text: "Babasına" },
+{ id: 'D', text: "En yakın arkadaşına" }
+],
+correctAnswer: 'D'
+},
+{
+id: 12,
+text: "Kurtuluş Savaşı'nda Batı Cephesinde aşağıdakilerden hangisiyle mücadele edilmiştir?",
+options: [
+{ id: 'A', text: "Yunanlarla" },
+{ id: 'B', text: "Ermenilerle" },
+{ id: 'C', text: "Fransızlarla" },
+{ id: 'D', text: "Almanlarla" }
+],
+correctAnswer: 'A'
+}
+];
+
+const optionColors = {
+A: 'bg-[#E88B53]', 
+B: 'bg-[#5B8FF9]', 
+C: 'bg-[#E05E98]', 
+D: 'bg-[#3EB489]'
+};
+
+function App() {
+const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+const [selectedOption, setSelectedOption] = useState(null);
+const [lives, setLives] = useState(4);
+const [gameState, setGameState] = useState('playing'); // playing, won, lost
+const [score, setScore] = useState(0);
+const [isAnimating, setIsAnimating] = useState(false);
+
+useEffect(() => {
+if (selectedOption && gameState === 'playing') {
+const currentQ = questions[currentQuestionIndex];
+const isCorrect = selectedOption === currentQ.correctAnswer;
+
+const timer = setTimeout(() => {
+if (isCorrect) {
+handleNextQuestion();
+} else {
+if (lives > 1) {
+setLives(prev => prev - 1);
+handleNextQuestion();
+} else {
+setLives(0);
+setGameState('lost');
+}
+}
+}, 1500);
+
+return () => clearTimeout(timer);
+}
+}, [selectedOption, lives, gameState]);
+
+const handleOptionClick = (optionId) => {
+if (selectedOption || isAnimating || gameState !== 'playing') return;
+
+setSelectedOption(optionId);
+const currentQ = questions[currentQuestionIndex];
+
+if (optionId === currentQ.correctAnswer) {
+setScore(prev => prev + 1);
+}
+};
+
+const handleNextQuestion = () => {
+setIsAnimating(true);
+setTimeout(() => {
+if (currentQuestionIndex < questions.length - 1) {
+setCurrentQuestionIndex(prev => prev + 1);
+setSelectedOption(null);
+setIsAnimating(false);
+} else {
+setGameState('won');
+}
+}, 300);
+};
+
+const restartGame = () => {
+setCurrentQuestionIndex(0);
+setSelectedOption(null);
+setLives(4);
+setScore(0);
+setGameState('playing');
+setIsAnimating(false);
+};
+
+const currentQuestion = questions[currentQuestionIndex];
+
+// Oyun Sonu Ekranı
+if (gameState !== 'playing') {
+return (
+<div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+<div className="absolute inset-0 pointer-events-none opacity-20 bg-grid-pattern"></div>
+
+<div className="bg-white rounded-3xl shadow-xl p-8 max-w-md w-full text-center relative z-10 animate-fade-in-up">
+<div className="mb-6 flex justify-center">
+{gameState === 'won' ? (
+<div className="bg-green-100 p-4 rounded-full">
+<TrophyIcon className="w-16 h-16 text-green-500" />
+</div>
+) : (
+<div className="bg-red-100 p-4 rounded-full">
+<AlertIcon className="w-16 h-16 text-red-500" />
+</div>
+)}
+</div>
+
+<h2 className="text-3xl font-bold mb-2 text-slate-800">
+{gameState === 'won' ? 'Tebrikler!' : 'Oyun Bitti!'}
+</h2>
+
+<p className="text-slate-600 mb-8 text-lg">
+{gameState === 'won' 
+? `Tüm soruları tamamladın! Toplam Puan: ${score}/${questions.length}` 
+: `Canların tükendi. ${questions.length} sorudan ${score} tanesini doğru bildin.`}
+</p>
+
+<button 
+onClick={restartGame}
+className="w-full bg-[#343a40] text-white py-4 rounded-xl font-bold text-lg hover:bg-slate-700 transition-colors flex items-center justify-center gap-2 shadow-lg active:transform active:scale-95"
+>
+<RefreshIcon className="w-5 h-5" />
+Tekrar Oyna
+</button>
+</div>
+</div>
+);
+}
+
+return (
+<div className="min-h-screen flex items-center justify-center p-4 relative">
+<div className="absolute inset-0 pointer-events-none opacity-30 bg-grid-pattern"></div>
+
+<div className={`bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden transition-all duration-300 transform ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
+
+{/* Header */}
+<div className="p-6 flex justify-between items-center bg-white border-b border-slate-100">
+<div className="flex gap-2">
+{[...Array(4)].map((_, i) => (
+<HeartIcon 
+key={i} 
+className={`w-6 h-6 transition-colors duration-300 ${i < lives ? 'fill-[#E14B4B] text-[#E14B4B]' : 'fill-slate-200 text-slate-200'}`} 
+/>
+))}
+</div>
+<div className="bg-[#343a40] text-white px-4 py-1.5 rounded-lg text-sm font-bold shadow-md">
+Soru {currentQuestionIndex + 1}/{questions.length}
+</div>
+</div>
+
+{/* Soru Alanı */}
+<div className="p-8">
+<h1 className="text-2xl md:text-3xl font-bold text-slate-800 text-center leading-tight mb-8">
+{currentQuestion.text}
+</h1>
+
+{/* Seçenekler */}
+<div className="space-y-4">
+{currentQuestion.options.map((option) => {
+let statusClass = "border-slate-200 hover:border-slate-300 bg-white";
+let badgeClass = optionColors[option.id];
+let textClass = "text-slate-700";
+
+if (selectedOption) {
+if (option.id === currentQuestion.correctAnswer) {
+statusClass = "border-green-500 bg-green-50 shadow-md";
+badgeClass = "bg-green-500";
+textClass = "text-green-900 font-semibold";
+} else if (option.id === selectedOption) {
+statusClass = "border-red-500 bg-red-50 shadow-md";
+badgeClass = "bg-red-500";
+textClass = "text-red-900 font-semibold";
+} else {
+statusClass = "border-slate-100 opacity-50";
+}
+}
+
+return (
+<button
+key={option.id}
+onClick={() => handleOptionClick(option.id)}
+disabled={selectedOption !== null}
+className={`w-full p-3 rounded-2xl border-2 flex items-center gap-4 transition-all duration-200 group text-left relative overflow-hidden ${statusClass} ${!selectedOption && 'hover:shadow-md hover:-translate-y-0.5'}`}
+>
+<div className={`w-10 h-10 ${badgeClass} text-white rounded-xl flex items-center justify-center font-bold text-lg shadow-sm shrink-0 transition-colors`}>
+{option.id}
+</div>
+<span className={`text-lg ${textClass} flex-grow`}>
+{option.text}
+</span>
+</button>
+);
+})}
+</div>
+</div>
+
+<div className="h-2 bg-slate-100 w-full">
+<div 
+className="h-full bg-[#343a40] transition-all duration-500 ease-out"
+style={{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }}
+></div>
+</div>
+
+</div>
+</div>
+);
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>
